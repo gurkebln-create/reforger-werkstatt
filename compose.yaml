@@ -1,0 +1,16 @@
+services:
+  reforger-werkstatt:
+    build: .
+    container_name: reforger-werkstatt
+    labels:
+      net.unraid.docker.icon: "https://raw.githubusercontent.com/jcoker85/UnraidTemplates/main/Jamxx/images/armareforger.png"
+      net.unraid.docker.webui: "http://[IP]:6444/"
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      MANAGER_PASSWORD: ${MANAGER_PASSWORD:?Passwort fehlt - zuerst install.sh ausführen}
+    volumes:
+      - /mnt/user/appdata/reforger-werkstatt/data:/data
+      - /mnt/user/appdata/reforger-werkstatt/config:/reforger/Configs
+      - /mnt/user/appdata/reforger-werkstatt/profile:/home/profile
+      - /mnt/user/appdata/reforger-werkstatt/workshop:/reforger/workshop
