@@ -1,0 +1,46 @@
+# Versionsverlauf
+
+Die folgenden Angaben stammen aus den jeweiligen bereitgestellten Updatepaketen. Sie sind experimentelle Testversionen; ein vollständiger Live-Test mit einem Reforger-Server auf Unraid steht aus. Die Versionspakete 0.3.0 bis 0.7.0 sind Updates für eine bestehende Installation.
+
+## 0.7.0
+
+- Neues Icon mit Zahnrad und Gabelschlüssel.
+- Workshop-Links und aufklappbare direkte Abhängigkeiten sowie bekannte direkte Abhängige in der Modliste.
+- Profil löschen durch zwei Sekunden langes Drücken.
+- Abhängigkeitsdaten werden pro Profil gespeichert; ältere Profile müssen dafür erneut aufgelöst werden.
+
+## 0.6.0
+
+- Mod-Downloadmeldungen und Serverprotokoll aufklappbar am Seitenende.
+- Automatisches Scrollen im Protokoll, abschaltbar.
+- Flexibles Layout mit einer bis drei Spalten für verschiedene Bildschirmbreiten.
+
+## 0.5.0
+
+- Serverprotokoll aufklappbar am Seitenende.
+- Mods per Schaltfläche aktivieren, deaktivieren und aus der Auswahl entfernen.
+- Erforderliche Abhängigkeiten werden bei der erneuten Auflösung berücksichtigt.
+- Admin-Eingabe für SteamID64 und Bohemia Identity ID.
+
+## 0.4.0
+
+- Protokollanzeige mit automatischer Aktualisierung und Logexport.
+- „Neues Profil“ setzt das Formular einschließlich der Modliste zurück.
+- CPU-Anzeige relativ zu verfügbaren logischen CPUs und Anzeige physischer Kerne.
+- Browser-Tab-Icon und Bereich für Download- und Workshop-Meldungen.
+- Die Downloadanzeige zeigt Logmeldungen, keinen errechneten Fortschritt.
+
+## 0.3.0
+
+- Verbesserte Workshop-Abfragen mit Begrenzung der Anfragerate und Zwischenspeicherung.
+- Szenarioauswahl und Möglichkeit, eine eigene Szenario-ID einzutragen.
+- Spielpasswort und UDP-Spielport einstellbar; Admin-Passwort separat.
+- Serverprozessstatus, CPU-/RAM-Anzeige und Anzeige der Werkzeugversion.
+
+## Frühere Teststände
+
+Vor 0.3.0 gab es ein erstes Installationspaket, eine Anpassung auf Port 6444 sowie separate Updates für Workshop-Abfragen und das Unraid-Icon. Eine eindeutige Versionsnummer für diese einzelnen Stände wurde nicht vergeben.
+
+## Hinweise
+
+Die Versionsnummern 0.3.0 bis 0.7.0 bezeichnen die damals bereitgestellten Updatepakete. Der Protokollstatus „Prozess läuft“ bestätigt keine erfolgreiche Spielerverbindung. Workshop-Daten und Abhängigkeiten hängen von einem externen Dienst ab.
