@@ -2,7 +2,7 @@ import base64, copy, hmac, json, os, re, secrets, signal, subprocess, threading,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION='0.6.0'
+VERSION='0.7.0'
 ROOT=Path('/data')
 CONFIGS=ROOT/'configs'
 ACTIVE=Path('/reforger/Configs/config.json')
@@ -66,7 +66,7 @@ def fetch(path):
    time.sleep(delay)
  raise RateLimitError('Workshop-Daten vorübergehend nicht verfügbar.')
 def resolve(roots):
- found={}; visiting=set(); failed=set(); errors=[]; scenarios=[]
+ found={}; visiting=set(); failed=set(); errors=[]; scenarios=[]; graph={}
  def visit(mid):
   mid=mid.upper()
   if not re.fullmatch(r'[0-9A-F]{16}',mid): errors.append('Ungültige Mod-ID: '+mid); return
@@ -82,6 +82,7 @@ def resolve(roots):
     depdata=fetch('mods/'+mid+'/dependencies').get('data')
     deps=depdata.get('dependencies') if isinstance(depdata,dict) else None
    if not isinstance(deps,list): raise ValueError('Abhängigkeiten fehlen auch in der gesonderten API-Antwort')
+   graph[mid]=[dep['id'].upper() for dep in deps if isinstance(dep,dict) and isinstance(dep.get('id'),str)]
    for dep in deps:
     if not isinstance(dep,dict) or not isinstance(dep.get('id'),str): errors.append('Ungültige Abhängigkeit bei '+mid); continue
     visit(dep['id'])
@@ -94,7 +95,7 @@ def resolve(roots):
  try:
   for mid in roots: visit(mid)
  except RateLimitError as e: errors.append(str(e))
- return {'mods':list(found.values()),'errors':errors,'scenarios':scenarios}
+ return {'mods':list(found.values()),'errors':errors,'scenarios':scenarios,'graph':graph}
 current_log_offset=None
 def start():
  global proc, current_log_offset
@@ -161,6 +162,7 @@ class Handler(BaseHTTPRequestHandler):
   try:
    u=urllib.parse.urlsplit(self.path); q=urllib.parse.parse_qs(u.query)
    if u.path=='/': return self.send(Path('/opt/manager/index.html').read_bytes(),typ='text/html; charset=utf-8')
+   if u.path=='/icon.png': return self.send(Path('/opt/manager/icon.png').read_bytes(),typ='image/png')
    if u.path=='/api/default': return self.send(copy.deepcopy(DEFAULT))
    if u.path=='/api/profiles': return self.send({'profiles':[p.stem for p in sorted(CONFIGS.glob('*.json'))],'status':status()})
    if u.path=='/api/modstate':
@@ -195,9 +197,10 @@ class Handler(BaseHTTPRequestHandler):
    if n>2_000_000: raise ValueError('Anfrage zu groß')
    d=json.loads(self.rfile.read(n) or b'{}'); path=urllib.parse.urlsplit(self.path).path
    if path=='/api/save':
-    name=safe_name(d['name']); config=validate(d['config']); disabled=d.get('disabled',[])
+    name=safe_name(d['name']); config=validate(d['config']); disabled=d.get('disabled',[]); graph=d.get('graph',{})
     if not isinstance(disabled,list) or len(disabled)>200 or any(not isinstance(m,dict) or not re.fullmatch(r'[0-9A-F]{16}',m.get('modId','')) or not isinstance(m.get('name',''),str) for m in disabled): raise ValueError('Ungültige deaktivierte Mods')
-    meta=ROOT/'modstate';meta.mkdir(exist_ok=True);write(meta/(name+'.json'),{'disabled':disabled});write(CONFIGS/(name+'.json'),config);return self.send({'ok':True})
+    if not isinstance(graph,dict) or len(graph)>200 or any(not isinstance(k,str) or not re.fullmatch(r'[0-9A-F]{16}',k) or not isinstance(v,list) or len(v)>200 or any(not isinstance(i,str) or not re.fullmatch(r'[0-9A-F]{16}',i) for i in v) for k,v in graph.items()): raise ValueError('Ungültige Abhängigkeitsdaten')
+    meta=ROOT/'modstate';meta.mkdir(exist_ok=True);write(meta/(name+'.json'),{'disabled':disabled,'graph':graph});write(CONFIGS/(name+'.json'),config);return self.send({'ok':True})
    if path=='/api/activate':
     p=CONFIGS/(safe_name(d['name'])+'.json')
     if status()['running']: raise ValueError('Server zuerst stoppen; Änderungen gelten nach Neustart.')

@@ -3,7 +3,7 @@ services:
     build: .
     container_name: reforger-werkstatt
     labels:
-      net.unraid.docker.icon: "https://raw.githubusercontent.com/jcoker85/UnraidTemplates/main/Jamxx/images/armareforger.png"
+      net.unraid.docker.icon: "https://raw.githubusercontent.com/gurkebln-create/reforger-werkstatt/main/icon.png"
       net.unraid.docker.webui: "http://[IP]:6444/"
     network_mode: host
     restart: unless-stopped

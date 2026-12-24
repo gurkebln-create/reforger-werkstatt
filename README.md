@@ -1,12 +1,12 @@
 # Reforger Werkstatt
 
-Ein unabhängiges, deutschsprachiges Webwerkzeug für einen Arma-Reforger-Dedicated-Server auf Unraid. Version **0.6.0** ist eine experimentelle Testversion: Die Oberfläche und Teile der Logik wurden lokal geprüft; ein vollständiger Live-Test mit einem echten Reforger-Server steht noch aus.
+Ein unabhängiges, deutschsprachiges Webwerkzeug für einen Arma-Reforger-Dedicated-Server auf Unraid. Version **0.7.0** ist eine experimentelle Testversion: Die Oberfläche und Teile der Logik wurden lokal geprüft; ein vollständiger Live-Test mit einem echten Reforger-Server steht noch aus.
 
 ## Funktionen
 
 - Weboberfläche und Spielserver in einem Docker-Container
 - Mehrere Konfigurationsprofile, Szenario-Auswahl und Export der `config.json`
-- Workshop-Suche, Auflösung von Mod-Abhängigkeiten sowie Aktivieren und Deaktivieren von Mods
+- Workshop-Suche, Auflösung und Anzeige direkter Mod-Abhängigkeiten, Workshop-Links sowie Aktivieren und Deaktivieren von Mods
 - Admins über SteamID64 oder Bohemia Identity ID und getrennte Spiel- und Admin-Passwörter
 - Serverprozess-Status, CPU-/RAM-Anzeige sowie Protokoll und Log-Export
 
@@ -46,4 +46,6 @@ Die Compose-Datei legt persistente Daten unter `/mnt/user/appdata/reforger-werks
 
 ## Projektstatus und Marken
 
-Community-Projekt, nicht mit Bohemia Interactive verbunden. Arma und Arma Reforger sind Marken ihrer jeweiligen Rechteinhaber. Das angezeigte Icon wird aus einem bestehenden Community-Template geladen.
+Community-Projekt, nicht mit Bohemia Interactive verbunden. Arma und Arma Reforger sind Marken ihrer jeweiligen Rechteinhaber. Das Projekt verwendet ein eigenes, KI-generiertes Icon.
+
+Im Profilbrowser muss der Löschknopf zwei Sekunden lang gedrückt gehalten werden. Nach dem Auflösen werden direkte Abhängigkeiten und bekannte Abhängige pro Mod angezeigt; ältere Profile müssen dazu einmal erneut aufgelöst und gespeichert werden.
