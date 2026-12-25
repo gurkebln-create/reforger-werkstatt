@@ -49,3 +49,7 @@ Die Compose-Datei legt persistente Daten unter `/mnt/user/appdata/reforger-werks
 Community-Projekt, nicht mit Bohemia Interactive verbunden. Arma und Arma Reforger sind Marken ihrer jeweiligen Rechteinhaber. Das Projekt verwendet ein eigenes, KI-generiertes Icon.
 
 Im Profilbrowser muss der Löschknopf zwei Sekunden lang gedrückt gehalten werden. Nach dem Auflösen werden direkte Abhängigkeiten und bekannte Abhängige pro Mod angezeigt; ältere Profile müssen dazu einmal erneut aufgelöst und gespeichert werden.
+
+## Universelles Updateverfahren
+
+Das Updatepaket erkennt bekannte unveränderte Stände und aktualisiert sie direkt auf die Zielversion. Zwischenupdates sind nicht nötig. Geänderte Programmdateien und automatische Rücksprünge werden abgelehnt. Die Updatepakete sind getrennt von einer Neuinstallation; bestehende vorherige Release-ZIPs werden dadurch nicht ersetzt. Spielserver vor dem Update stoppen. Künftige Pakete müssen ihre Versionsprüfliste um neue Stände ergänzen.

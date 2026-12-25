@@ -1,15 +1,16 @@
-Reforger Werkstatt 0.7.4 – gewählte Mods aufklappbar
+Reforger Werkstatt – universelles Update auf 0.7.4
 
-Der Bereich „Gewählte Mods“ lässt sich nun auf- und zuklappen. In der Überschrift steht, wie viele Mods aktiv und deaktiviert sind. Die Mod-Auswahl, Links und Schaltflächen befinden sich im aufklappbaren Bereich. Die Abhängigkeitsprüfung bleibt darunter auch bei zugeklappter Liste sichtbar.
+Dieses Paket aktualisiert bekannte unveränderte frühere Versionen für Port 6444 direkt auf 0.7.4. Eine Zwischenversion muss nicht installiert werden. Eine bereits installierte neuere Version wird nicht automatisch zurückgesetzt.
 
-Installation auf der bisherigen Unraid-Installation: Zuerst einen laufenden Spielserver stoppen. Das Update setzt Version 0.7.3 mit unveränderten Programmdateien voraus. ZIP nach /mnt/user/appdata/Downloads kopieren und auf Unraid ausführen:
+Spielserver zuerst stoppen. Dieses ZIP auf Unraid entpacken und im entpackten Ordner ausführen:
 
-cd /mnt/user/appdata/Downloads
-unzip Version-0.7.4-Reforger.zip
-cd Version-0.7.4-Reforger
 chmod +x update.sh
 ./update.sh
 
-Das Skript sichert Programm- und Compose-Dateien. Profil-, Spielstands-, Icon- und Compose-Daten bleiben unverändert. Der Container wird neu erstellt; der Spielserver startet nicht automatisch. Nach erfolgreicher Installation den Browser neu laden. Falls der Image-Build fehlschlägt, werden die Programmdateien zurückgesetzt. Schlägt das Starten des neuen Containers fehl, bitte die Terminalausgabe mitteilen.
+Bei mehreren Installationen oder anderem Pfad: ./update.sh /pfad/zum/programmordner
 
-Die Modanzahlen und der Prüfungsablauf wurden lokal mit simulierten Daten getestet. Ein Live-Test auf Unraid und ein grafischer Browserlayout-Test waren in der Entwicklungsumgebung nicht möglich.
+Die alte Programm- und Compose-Konfiguration wird im Programmordner gesichert. Profile, Spielstände, Workshopdateien und .env werden nicht gelöscht. Ein vorhandenes individuelles Docker-Icon bleibt erhalten. Der Docker-Container wird neu erstellt, aber der Spielserver startet nicht automatisch.
+
+Unbekannte oder veränderte Programmdateien sowie Rücksprünge werden abgelehnt. Bei fehlgeschlagenem Build werden Programmdateien zurückgesetzt. Bei fehlgeschlagenem Containerstart wird zurückgesetzt, der alte Container könnte jedoch gestoppt sein: Terminalausgabe im Chat mitteilen. Änderungen am Quellcode des Updatepakets machen dessen Integritätsprüfung ungültig.
+
+Testversion: Die Update-Logik wurde simuliert getestet, nicht vollständig auf echten Unraid-Installationen.

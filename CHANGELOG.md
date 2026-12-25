@@ -2,6 +2,13 @@
 
 Die folgenden Angaben stammen aus den jeweiligen bereitgestellten Updatepaketen. Sie sind experimentelle Testversionen; ein vollständiger Live-Test mit einem Reforger-Server auf Unraid steht aus. Die Versionspakete 0.3.0 bis 0.7.4 sind Updates für eine bestehende Installation.
 
+## Updateverfahren für 0.3.0 bis 0.7.4
+
+- Universelle Updatepakete erkennen bekannte ältere Stände und überspringen Zwischenversionen.
+- Schutz vor unbekannten Programmänderungen und unbeabsichtigten Rücksprüngen; Sicherung vor der Installation.
+- Individuelle Icon-Einstellungen werden beibehalten; Test der Updatekombinationen erfolgte simuliert.
+- Bereits veröffentlichte Release-Anhänge werden dadurch nicht automatisch ersetzt.
+
 ## 0.7.4
 
 - Gewählte Modliste auf- und zuklappbar; Überschrift zeigt aktive und deaktivierte Mods.
