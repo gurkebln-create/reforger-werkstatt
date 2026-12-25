@@ -2,7 +2,7 @@ import base64, copy, hmac, json, os, re, secrets, signal, subprocess, threading,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION='0.3.0'
+VERSION='0.4.0'
 ROOT=Path('/data')
 CONFIGS=ROOT/'configs'
 ACTIVE=Path('/reforger/Configs/config.json')
@@ -95,12 +95,14 @@ def resolve(roots):
   for mid in roots: visit(mid)
  except RateLimitError as e: errors.append(str(e))
  return {'mods':list(found.values()),'errors':errors,'scenarios':scenarios}
+current_log_offset=None
 def start():
- global proc
+ global proc, current_log_offset
  with lock:
   if proc and proc.poll() is None: raise ValueError('Server läuft bereits.')
   if not ACTIVE.exists(): raise ValueError('Zuerst ein Profil aktivieren.')
   log=open(ROOT/'logs/server.log','ab',buffering=0)
+  current_log_offset=log.tell()
   try: proc=subprocess.Popen(['python3','/app/launch.py'],env={**os.environ,'ARMA_CONFIG':'config.json'},stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
   finally: log.close()
 def stop():
@@ -127,7 +129,16 @@ def process_metrics():
  now=time.monotonic(); cpu=None
  if last_cpu and now>last_cpu[0] and ticks>=last_cpu[1]: cpu=round((ticks-last_cpu[1])/os.sysconf('SC_CLK_TCK')/(now-last_cpu[0])*100,1)
  last_cpu=(now,ticks)
- return {'cpu_percent_one_core':cpu,'ram_bytes':rss,'game_process':has_game,'process_count':members}
+ try: cpus=os.sched_getaffinity(0)
+ except (AttributeError,OSError): cpus=set(range(os.cpu_count() or 1))
+ physical=set()
+ for cpu_id in cpus:
+  try:
+   p=Path('/sys/devices/system/cpu')/('cpu'+str(cpu_id))/'topology'
+   physical.add(((p/'physical_package_id').read_text().strip(),(p/'core_id').read_text().strip()))
+  except OSError: physical=set(); break
+ logical=max(1,len(cpus)); cores=len(physical) if physical else None
+ return {'cpu_percent_one_core':cpu,'cpu_percent_total':round(cpu/logical,1) if cpu is not None else None,'logical_cpus':logical,'physical_cores':cores,'ram_bytes':rss,'game_process':has_game,'process_count':members}
 def status():
  running=bool(proc and proc.poll() is None); metrics=process_metrics() if running else None
  return {'running':running,'returncode':proc.poll() if proc else None,'phase':('Spielserver-Prozess läuft' if metrics and metrics['game_process'] else 'Initialisiert / startet' if running else 'Gestoppt'),'metrics':metrics,'version':VERSION}
@@ -141,7 +152,7 @@ class Handler(BaseHTTPRequestHandler):
   except Exception: return False
  def send(self,obj,status=200,typ='application/json; charset=utf-8'):
   data=json.dumps(obj,ensure_ascii=False).encode() if typ.startswith('application/json') else obj
-  self.send_response(status); self.send_header('Content-Type',typ); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data)
+  self.send_response(status); self.send_header('Content-Type',typ); self.send_header('Cache-Control','no-store'); self.send_header('X-Content-Type-Options','nosniff'); self.send_header('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' https://raw.githubusercontent.com; frame-ancestors 'none'"); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data)
  def allowed(self):
   if self.auth(): return True
   self.send_response(401); self.send_header('WWW-Authenticate','Basic realm="Reforger Werkstatt"'); self.send_header('Content-Length','0'); self.end_headers(); return False
@@ -150,12 +161,27 @@ class Handler(BaseHTTPRequestHandler):
   try:
    u=urllib.parse.urlsplit(self.path); q=urllib.parse.parse_qs(u.query)
    if u.path=='/': return self.send(Path('/opt/manager/index.html').read_bytes(),typ='text/html; charset=utf-8')
+   if u.path=='/api/default': return self.send(copy.deepcopy(DEFAULT))
    if u.path=='/api/profiles': return self.send({'profiles':[p.stem for p in sorted(CONFIGS.glob('*.json'))],'status':status()})
    if u.path=='/api/profile':
     p=CONFIGS/(safe_name(q.get('name',[''])[0])+'.json'); return self.send(json.loads(p.read_text()) if p.exists() else copy.deepcopy(DEFAULT))
    if u.path=='/api/search': return self.send(fetch('mods?'+urllib.parse.urlencode({'search':q.get('q',[''])[0][:100],'page':q.get('page',['1'])[0]})))
    if u.path=='/api/log':
-    p=ROOT/'logs/server.log'; return self.send({'log':p.read_bytes()[-30000:].decode(errors='replace') if p.exists() else ''})
+    p=ROOT/'logs/server.log'
+    if not p.exists(): return self.send({'log':'','download_lines':[]})
+    with p.open('rb') as f:
+     end=f.seek(0,2); f.seek(max(0,end-30000)); log=f.read().decode(errors='replace')
+     beginning=max(current_log_offset or 0,end-64000)
+     if current_log_offset is None: lines=[]
+     else:
+      f.seek(beginning); recent=f.read().decode(errors='replace'); lines=[x for x in recent.splitlines() if re.search(r'download|workshop|addon',x,re.I)][-30:]
+    return self.send({'log':log,'download_lines':lines})
+   if u.path=='/api/log/export':
+    p=ROOT/'logs/server.log'
+    if not p.exists(): return self.send(b'',typ='text/plain; charset=utf-8')
+    with p.open('rb') as f:
+     size=f.seek(0,2); f.seek(max(0,size-50*1024*1024)); data=f.read(50*1024*1024)
+    return self.send(data,typ='text/plain; charset=utf-8')
    self.send({'error':'Nicht gefunden'},404)
   except Exception as e: self.send({'error':str(e)},400)
  def do_POST(self):

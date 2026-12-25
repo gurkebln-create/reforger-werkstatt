@@ -1,21 +1,25 @@
-Reforger Werkstatt 0.3.0 – Update für Port 6444
+Reforger Werkstatt 0.4.0 – Update
 
-Enthält die Korrektur für die Workshop-Abfragen, ein Szenario-Dropdown mit Conflict Everon und nach erfolgreichem Auflösen verfügbaren Szenarien aus den Mod-Metadaten, eigene Szenario-ID, Spiel- und Admin-Passwort, UDP-Spielport, Versionsnummer und Status-/Ressourcenanzeige.
+Neuerungen: automatische Aktualisierung der Protokollanzeige (letzte 30 kB), Protokoll als Datei herunterladen (letzte 50 MiB), echte Standardwerte bei „Neues Profil“ einschließlich leerer Modliste, CPU-Anteil der verfügbaren logischen CPUs und erkannte physische Kerne, Browser-Tab-Icon und ein Bereich mit Download-/Workshop-Meldungen aus der aktuellen Starter-/Serverausgabe.
 
-Die Szenario-Liste ist nur so vollständig wie die Antwort des Workshop-Dienstes. Die gewählte Szenario-ID wird im Profil gespeichert; die Liste aus Mod-Metadaten wird nach dem Laden der Seite beim erneuten Auflösen wieder aufgebaut. Andere IDs können direkt eingetragen werden.
+Die Modanzeige filtert Serverausgaben mit download, workshop oder addon. Das ist keine echte Fortschrittsanzeige und zeigt nur Meldungen an, die der Server in der Standardausgabe ausgibt. Es kann vorkommen, dass der Server Downloads nicht meldet oder Meldungen nur in Dateien im Server-Profil schreibt. Eine Prozentanzeige ist deshalb nicht enthalten.
 
-Die Statusanzeige erkennt, ob der verwaltete Starter aktiv ist und ob ein zugehöriger ArmaReforgerServer-Prozess beobachtet wird. „Spielserver-Prozess läuft“ bedeutet nicht, dass die Mission geladen oder der Server erreichbar ist. CPU und RAM betreffen die Prozessgruppe des Spielservers und Starters, nicht den gesamten Unraid-Host. 100 % CPU entsprechen einem CPU-Kern; die erste Messung braucht Zeit. Die Werte hängen davon ab, ob das Basis-Image seine Prozesse in derselben Prozessgruppe startet.
+Protokollexport: bis zu 50 MiB vom Ende der Datei /data/logs/server.log, darin stehen Ausgaben des verwalteten Starterprozesses über mehrere Serverstarts. Der Export enthält nicht automatisch alle separaten Arma-Logdateien im Profilordner. Die Protokolle können vertrauliche Informationen enthalten.
 
-Änderungen an Spielpasswort, Szenario oder UDP-Port gelten nach Profil speichern, Server stoppen, Profil aktivieren und Server starten. Bei Bedarf müssen Router-Freigaben und öffentliche Ports passend zum Spielport eingestellt werden. Die Weboberfläche bleibt auf TCP 6444. A2S und RCON werden in dieser Version nicht über gesonderte Eingabefelder verwaltet; vorhandene Einträge bleiben im JSON-Editor verfügbar.
+CPU-Anzeige: 100 % entsprechen der Summe aller für den Container verfügbaren logischen CPUs, einschließlich Hyperthreading. Für die Zählung werden CPU-Affinität und, soweit vom System verfügbar, CPU-Topologiedaten verwendet. CPU-Prozent und RAM betreffen nur die Serverprozessgruppe. Die erste CPU-Messung liefert noch keinen Wert. Die Anzeige hängt davon ab, ob das Server-Image Prozesse in derselben Prozessgruppe startet.
 
-Installation: Läuft ein Spielserver, zuerst über die Oberfläche stoppen. ZIP nach /mnt/user/appdata/Downloads kopieren und dann im Unraid-Terminal:
+Das Browser-Icon ist das gleiche Arma-Reforger-Icon wie im Unraid-Container und wird vom Browser über GitHub geladen. Falls es nicht angezeigt wird, die Seite ohne Cache neu laden oder Browser-Internetverbindung prüfen.
+
+Die Schaltfläche „Neues Profil“ setzt das Formular und den JSON-Editor auf Standardwerte zurück. Nicht gespeicherte Eingaben gehen verloren; gespeicherte Profile und Mods werden nicht gelöscht.
+
+Installation: Läuft ein Spielserver, zuerst über die Oberfläche stoppen. ZIP nach /mnt/user/appdata/Downloads kopieren und auf Unraid ausführen:
 
 cd /mnt/user/appdata/Downloads
-unzip Version-0.3-Reforger.zip
-cd Version-0.3-Reforger
+unzip Version-0.4-Reforger.zip
+cd Version-0.4-Reforger
 chmod +x update.sh
 ./update.sh
 
-Das Skript akzeptiert die ursprüngliche Version für Port 6444 oder die Version mit Workshop-Update. Es sichert die bisherigen Programmdateien und Compose-Datei. Ein bereits eingerichtetes Icon-Label, gespeicherte Profile, Passwort und Spielstände bleiben erhalten. Unbekannte oder veränderte Programmdateien führen zum Abbruch. Nach erfolgreicher Installation Browser neu laden. Der Spielserver startet nach der Container-Neuerstellung nicht automatisch.
+Das Skript akzeptiert die ursprüngliche Version für Port 6444, das Workshop-Update und Version 0.3.0. Es sichert Programmdateien und Compose-Datei. Ein bereits eingerichtetes Icon-Label, gespeicherte Profile, Passwort und Spielstände bleiben erhalten. Unbekannte oder veränderte Dateien führen zum Abbruch. Nach erfolgreicher Installation Browser neu laden. Der Spielserver startet nach der Container-Neuerstellung nicht automatisch.
 
-Mit simulierten Daten und lokalen Tests geprüft, noch nicht mit echtem Reforger-Server oder Unraid getestet. Bei Fehlern die Terminalausgabe mitteilen.
+Die Funktionen wurden lokal und mit simulierten Ausgaben getestet. Ein Live-Test auf Unraid mit tatsächlichen Reforger-Moddownloads war nicht möglich.
