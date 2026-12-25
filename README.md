@@ -1,12 +1,12 @@
 # Reforger Werkstatt
 
-Ein unabhängiges, deutschsprachiges Webwerkzeug für einen Arma-Reforger-Dedicated-Server auf Unraid. Version **0.7.0** ist eine experimentelle Testversion: Die Oberfläche und Teile der Logik wurden lokal geprüft; ein vollständiger Live-Test mit einem echten Reforger-Server steht noch aus.
+Ein unabhängiges, deutschsprachiges Webwerkzeug für einen Arma-Reforger-Dedicated-Server auf Unraid. Version **0.7.1** ist eine experimentelle Testversion: Die Oberfläche und Teile der Logik wurden lokal geprüft; ein vollständiger Live-Test mit einem echten Reforger-Server steht noch aus.
 
 ## Funktionen
 
 - Weboberfläche und Spielserver in einem Docker-Container
 - Mehrere Konfigurationsprofile, Szenario-Auswahl und Export der `config.json`
-- Workshop-Suche, Auflösung und Anzeige direkter Mod-Abhängigkeiten, Workshop-Links sowie Aktivieren und Deaktivieren von Mods
+- Workshop-Suche mit Seitennavigation, Auflösung und Anzeige direkter Mod-Abhängigkeiten, Workshop-Links sowie Aktivieren und Deaktivieren von Mods
 - Admins über SteamID64 oder Bohemia Identity ID und getrennte Spiel- und Admin-Passwörter
 - Serverprozess-Status, CPU-/RAM-Anzeige sowie Protokoll und Log-Export
 

@@ -2,7 +2,7 @@ import base64, copy, hmac, json, os, re, secrets, signal, subprocess, threading,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION='0.7.0'
+VERSION='0.7.1'
 ROOT=Path('/data')
 CONFIGS=ROOT/'configs'
 ACTIVE=Path('/reforger/Configs/config.json')
@@ -169,7 +169,7 @@ class Handler(BaseHTTPRequestHandler):
     p=ROOT/'modstate'/(safe_name(q.get('name',[''])[0])+'.json'); return self.send(json.loads(p.read_text()) if p.exists() else {'disabled':[]})
    if u.path=='/api/profile':
     p=CONFIGS/(safe_name(q.get('name',[''])[0])+'.json'); return self.send(json.loads(p.read_text()) if p.exists() else copy.deepcopy(DEFAULT))
-   if u.path=='/api/search': return self.send(fetch('mods?'+urllib.parse.urlencode({'search':q.get('q',[''])[0][:100],'page':q.get('page',['1'])[0]})))
+   if u.path=='/api/search': return self.send(fetch('mods?'+urllib.parse.urlencode({'search':q.get('q',[''])[0],'page':q.get('page',['1'])[0]})))
    if u.path=='/api/log':
     p=ROOT/'logs/server.log'
     if not p.exists(): return self.send({'log':'','download_lines':[]})

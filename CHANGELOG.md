@@ -1,6 +1,12 @@
 # Versionsverlauf
 
-Die folgenden Angaben stammen aus den jeweiligen bereitgestellten Updatepaketen. Sie sind experimentelle Testversionen; ein vollständiger Live-Test mit einem Reforger-Server auf Unraid steht aus. Die Versionspakete 0.3.0 bis 0.7.0 sind Updates für eine bestehende Installation.
+Die folgenden Angaben stammen aus den jeweiligen bereitgestellten Updatepaketen. Sie sind experimentelle Testversionen; ein vollständiger Live-Test mit einem Reforger-Server auf Unraid steht aus. Die Versionspakete 0.3.0 bis 0.7.1 sind Updates für eine bestehende Installation.
+
+## 0.7.1
+
+- Workshop-Suche mit Gesamtseiten, Trefferzahl und direktem Seitensprung, soweit vom Dienst gemeldet.
+- Keine eigene Kürzung des Suchbegriffs oder Obergrenze für Ergebnisseiten.
+- Grenzen und Verfügbarkeit des externen Workshop-Dienstes gelten weiterhin.
 
 ## 0.7.0
 
