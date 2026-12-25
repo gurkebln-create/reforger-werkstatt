@@ -1,6 +1,12 @@
 # Versionsverlauf
 
-Die folgenden Angaben stammen aus den jeweiligen bereitgestellten Updatepaketen. Sie sind experimentelle Testversionen; ein vollständiger Live-Test mit einem Reforger-Server auf Unraid steht aus. Die Versionspakete 0.3.0 bis 0.7.2 sind Updates für eine bestehende Installation.
+Die folgenden Angaben stammen aus den jeweiligen bereitgestellten Updatepaketen. Sie sind experimentelle Testversionen; ein vollständiger Live-Test mit einem Reforger-Server auf Unraid steht aus. Die Versionspakete 0.3.0 bis 0.7.3 sind Updates für eine bestehende Installation.
+
+## 0.7.3
+
+- Fortschritt beim Auflösen mit aktueller Mod-ID, Modname, Anzahl geprüfter und bisher entdeckter Mods sowie verstrichener Zeit.
+- Prüfung im Hintergrund; veraltete Ergebnisse bei Profil- oder Modänderungen werden nicht übernommen.
+- Keine Beschleunigung der externen Abfragen; die Gesamtzahl kann während der Prüfung wachsen.
 
 ## 0.7.2
 

@@ -2,7 +2,7 @@ import base64, copy, hmac, json, os, re, secrets, signal, subprocess, threading,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION='0.7.2'
+VERSION='0.7.3'
 ROOT=Path('/data')
 CONFIGS=ROOT/'configs'
 ACTIVE=Path('/reforger/Configs/config.json')
@@ -65,8 +65,11 @@ def fetch(path):
    if delay>30 or attempt==2: raise RateLimitError('Workshop-Daten werden vorbereitet. Nach '+str(delay)+' Sekunden erneut versuchen.')
    time.sleep(delay)
  raise RateLimitError('Workshop-Daten vorübergehend nicht verfügbar.')
-def resolve(roots):
+def resolve(roots, progress=None, initial_names=None):
  found={}; visiting=set(); failed=set(); errors=[]; scenarios=[]; graph={}
+ names=dict(initial_names or {}); discovered={x.upper() for x in roots if isinstance(x,str) and re.fullmatch(r'[0-9A-Fa-f]{16}',x)}; checked=set()
+ def report(mid):
+  if progress: progress({'mod_id':mid,'mod_name':names.get(mid) or 'Name wird ermittelt','checked':len(checked),'discovered':len(discovered)})
  def visit(mid):
   mid=mid.upper()
   if not re.fullmatch(r'[0-9A-F]{16}',mid): errors.append('Ungültige Mod-ID: '+mid); return
@@ -74,15 +77,25 @@ def resolve(roots):
   if mid in visiting: errors.append('Abhängigkeitskreis bei '+mid); return
   if len(found)+len(visiting)>=200: errors.append('Limit von 200 Mods erreicht'); return
   visiting.add(mid)
+  report(mid)
   try:
    data=fetch('mods/'+mid); mod=data.get('mod')
    if not isinstance(mod,dict): raise ValueError('Mod-Details fehlen in der Antwort')
+   names[mid]=mod.get('name') or names.get(mid) or mid;report(mid)
    deps=mod.get('dependencies')
    if not isinstance(deps,list):
     depdata=fetch('mods/'+mid+'/dependencies').get('data')
     deps=depdata.get('dependencies') if isinstance(depdata,dict) else None
    if not isinstance(deps,list): raise ValueError('Abhängigkeiten fehlen auch in der gesonderten API-Antwort')
    graph[mid]=[dep['id'].upper() for dep in deps if isinstance(dep,dict) and isinstance(dep.get('id'),str)]
+   checked.add(mid)
+   for dep in deps:
+    if isinstance(dep,dict) and isinstance(dep.get('id'),str):
+     depid=dep['id'].upper()
+     if re.fullmatch(r'[0-9A-F]{16}',depid):
+      discovered.add(depid)
+      if isinstance(dep.get('name'),str) and dep['name']: names.setdefault(depid,dep['name'])
+   report(mid)
    for dep in deps:
     if not isinstance(dep,dict) or not isinstance(dep.get('id'),str): errors.append('Ungültige Abhängigkeit bei '+mid); continue
     visit(dep['id'])
@@ -90,12 +103,43 @@ def resolve(roots):
    for scenario in (mod.get('scenarios') or []):
     if isinstance(scenario,dict) and isinstance(scenario.get('gameId'),str): scenarios.append({'id':scenario['gameId'],'name':scenario.get('name') or scenario['gameId'],'mod':mod.get('name') or mid})
   except RateLimitError: raise
-  except Exception as e: failed.add(mid); errors.append(mid+': '+str(e))
+  except Exception as e: failed.add(mid); checked.add(mid); report(mid); errors.append(mid+': '+str(e))
   finally: visiting.remove(mid)
  try:
   for mid in roots: visit(mid)
  except RateLimitError as e: errors.append(str(e))
  return {'mods':list(found.values()),'errors':errors,'scenarios':scenarios,'graph':graph}
+jobs={}
+jobs_lock=threading.Lock()
+def create_resolve_job(roots, names):
+ if not isinstance(roots,list) or len(roots)>200 or any(not isinstance(x,str) or len(x)>200 for x in roots): raise ValueError('Ungültige Modliste; maximal 200 Einträge.')
+ if not isinstance(names,dict) or len(names)>200 or any(not isinstance(k,str) or not re.fullmatch(r'[0-9A-F]{16}',k) or not isinstance(v,str) or len(v)>300 for k,v in names.items()): raise ValueError('Ungültige Modnamen.')
+ with jobs_lock:
+  now=time.monotonic()
+  for key in list(jobs):
+   if jobs[key]['state']!='running' and now-jobs[key]['finished_at']>1800: del jobs[key]
+  if any(j['state']=='running' for j in jobs.values()): raise ValueError('Eine Abhängigkeitsprüfung läuft bereits. Bitte warten und erneut versuchen.')
+  while len(jobs)>=20: del jobs[min(jobs,key=lambda k:jobs[k].get('finished_at',now))]
+  job_id=secrets.token_urlsafe(18)
+  jobs[job_id]={'state':'running','started_at':now,'mod_id':'','mod_name':'','checked':0,'discovered':len(set(x.upper() for x in roots if re.fullmatch(r'[0-9A-Fa-f]{16}',x)))}
+ def report(values):
+  with jobs_lock: jobs[job_id].update(values)
+ def worker():
+  try:
+   result=resolve(roots,report,names)
+   with jobs_lock: jobs[job_id].update(state='done',result=result,finished_at=time.monotonic())
+  except Exception as e:
+   with jobs_lock: jobs[job_id].update(state='error',error=str(e),finished_at=time.monotonic())
+ threading.Thread(target=worker,daemon=True).start()
+ return job_id
+def read_resolve_job(job_id):
+ with jobs_lock:
+  j=jobs.get(job_id)
+  if not j: raise ValueError('Prüfung nicht gefunden oder abgelaufen.')
+  result=copy.deepcopy(j)
+ result['elapsed_seconds']=round((result.get('finished_at',time.monotonic())-result['started_at']),1)
+ result.pop('started_at',None);result.pop('finished_at',None)
+ return result
 current_log_offset=None
 def start():
  global proc, current_log_offset
@@ -164,6 +208,7 @@ class Handler(BaseHTTPRequestHandler):
    if u.path=='/': return self.send(Path('/opt/manager/index.html').read_bytes(),typ='text/html; charset=utf-8')
    if u.path=='/icon.png': return self.send(Path('/opt/manager/icon.png').read_bytes(),typ='image/png')
    if u.path=='/api/default': return self.send(copy.deepcopy(DEFAULT))
+   if u.path=='/api/resolve-job': return self.send(read_resolve_job(q.get('id',[''])[0]))
    if u.path=='/api/profiles': return self.send({'profiles':[p.stem for p in sorted(CONFIGS.glob('*.json'))],'status':status()})
    if u.path=='/api/modstate':
     p=ROOT/'modstate'/(safe_name(q.get('name',[''])[0])+'.json'); return self.send(json.loads(p.read_text()) if p.exists() else {'disabled':[]})
@@ -207,6 +252,7 @@ class Handler(BaseHTTPRequestHandler):
     write(ACTIVE,validate(json.loads(p.read_text()))); return self.send({'ok':True})
    if path=='/api/delete':
     name=safe_name(d['name']);(CONFIGS/(name+'.json')).unlink();(ROOT/'modstate'/(name+'.json')).unlink(missing_ok=True);return self.send({'ok':True})
+   if path=='/api/resolve-job': return self.send({'id':create_resolve_job(d.get('ids'),d.get('names',{}))})
    if path=='/api/resolve': return self.send(resolve(d['ids']))
    if path=='/api/start': start(); return self.send(status())
    if path=='/api/stop': stop(); return self.send(status())
