@@ -2,7 +2,7 @@ import base64, copy, hmac, json, os, re, secrets, signal, subprocess, threading,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION='0.4.0'
+VERSION='0.5.0'
 ROOT=Path('/data')
 CONFIGS=ROOT/'configs'
 ACTIVE=Path('/reforger/Configs/config.json')
@@ -163,6 +163,8 @@ class Handler(BaseHTTPRequestHandler):
    if u.path=='/': return self.send(Path('/opt/manager/index.html').read_bytes(),typ='text/html; charset=utf-8')
    if u.path=='/api/default': return self.send(copy.deepcopy(DEFAULT))
    if u.path=='/api/profiles': return self.send({'profiles':[p.stem for p in sorted(CONFIGS.glob('*.json'))],'status':status()})
+   if u.path=='/api/modstate':
+    p=ROOT/'modstate'/(safe_name(q.get('name',[''])[0])+'.json'); return self.send(json.loads(p.read_text()) if p.exists() else {'disabled':[]})
    if u.path=='/api/profile':
     p=CONFIGS/(safe_name(q.get('name',[''])[0])+'.json'); return self.send(json.loads(p.read_text()) if p.exists() else copy.deepcopy(DEFAULT))
    if u.path=='/api/search': return self.send(fetch('mods?'+urllib.parse.urlencode({'search':q.get('q',[''])[0][:100],'page':q.get('page',['1'])[0]})))
@@ -192,12 +194,16 @@ class Handler(BaseHTTPRequestHandler):
    n=int(self.headers.get('Content-Length','0'))
    if n>2_000_000: raise ValueError('Anfrage zu groß')
    d=json.loads(self.rfile.read(n) or b'{}'); path=urllib.parse.urlsplit(self.path).path
-   if path=='/api/save': write(CONFIGS/(safe_name(d['name'])+'.json'),validate(d['config'])); return self.send({'ok':True})
+   if path=='/api/save':
+    name=safe_name(d['name']); config=validate(d['config']); disabled=d.get('disabled',[])
+    if not isinstance(disabled,list) or len(disabled)>200 or any(not isinstance(m,dict) or not re.fullmatch(r'[0-9A-F]{16}',m.get('modId','')) or not isinstance(m.get('name',''),str) for m in disabled): raise ValueError('Ungültige deaktivierte Mods')
+    meta=ROOT/'modstate';meta.mkdir(exist_ok=True);write(meta/(name+'.json'),{'disabled':disabled});write(CONFIGS/(name+'.json'),config);return self.send({'ok':True})
    if path=='/api/activate':
     p=CONFIGS/(safe_name(d['name'])+'.json')
     if status()['running']: raise ValueError('Server zuerst stoppen; Änderungen gelten nach Neustart.')
     write(ACTIVE,validate(json.loads(p.read_text()))); return self.send({'ok':True})
-   if path=='/api/delete': (CONFIGS/(safe_name(d['name'])+'.json')).unlink(); return self.send({'ok':True})
+   if path=='/api/delete':
+    name=safe_name(d['name']);(CONFIGS/(name+'.json')).unlink();(ROOT/'modstate'/(name+'.json')).unlink(missing_ok=True);return self.send({'ok':True})
    if path=='/api/resolve': return self.send(resolve(d['ids']))
    if path=='/api/start': start(); return self.send(status())
    if path=='/api/stop': stop(); return self.send(status())

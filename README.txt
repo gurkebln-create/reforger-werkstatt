@@ -1,25 +1,21 @@
-Reforger Werkstatt 0.4.0 – Update
+Reforger Werkstatt 0.5.0
 
-Neuerungen: automatische Aktualisierung der Protokollanzeige (letzte 30 kB), Protokoll als Datei herunterladen (letzte 50 MiB), echte Standardwerte bei „Neues Profil“ einschließlich leerer Modliste, CPU-Anteil der verfügbaren logischen CPUs und erkannte physische Kerne, Browser-Tab-Icon und ein Bereich mit Download-/Workshop-Meldungen aus der aktuellen Starter-/Serverausgabe.
+Das Serverprotokoll befindet sich aufklappbar am Ende der Seite. Das Tool speichert SteamID64 (17 Ziffern) oder Bohemia Identity IDs als Strings in game.admins. Frühere Angaben bleiben erhalten. Die SteamID64 ist nicht der sichtbare Steam-Name und kann sich von einer Identity ID unterscheiden. Für Konsolen-Spieler kann weiterhin die Identity ID eingetragen werden.
 
-Die Modanzeige filtert Serverausgaben mit download, workshop oder addon. Das ist keine echte Fortschrittsanzeige und zeigt nur Meldungen an, die der Server in der Standardausgabe ausgibt. Es kann vorkommen, dass der Server Downloads nicht meldet oder Meldungen nur in Dateien im Server-Profil schreibt. Eine Prozentanzeige ist deshalb nicht enthalten.
+Unter „Gewählte Mods“ werden aktive und deaktivierte Mods mit Schaltflächen angezeigt. Eine deaktivierte Mod bleibt als Auswahl pro Profil gespeichert, wird aber nicht in die config.json geschrieben. „Entfernen“ nimmt sie aus der Auswahl und löscht keine Moddateien vom Server.
 
-Protokollexport: bis zu 50 MiB vom Ende der Datei /data/logs/server.log, darin stehen Ausgaben des verwalteten Starterprozesses über mehrere Serverstarts. Der Export enthält nicht automatisch alle separaten Arma-Logdateien im Profilordner. Die Protokolle können vertrauliche Informationen enthalten.
+Nach jeder Änderung der Modliste „Abhängigkeiten auflösen“ klicken. Wenn eine deaktivierte oder entfernte Mod von einer aktiven Mod benötigt wird, meldet das Tool den Konflikt und übernimmt die unvollständige Liste nicht. Die benötigte Mod aktivieren oder die abhängige Mod ebenfalls deaktivieren bzw. entfernen. Die Prüfung ist nur so zuverlässig wie die Antworten des externen Workshop-Dienstes. Die Mod-Auswahl bleibt nach Änderung zunächst ungespeichert: Profil speichern, Server stoppen, gespeichertes Profil aktivieren und Server starten.
 
-CPU-Anzeige: 100 % entsprechen der Summe aller für den Container verfügbaren logischen CPUs, einschließlich Hyperthreading. Für die Zählung werden CPU-Affinität und, soweit vom System verfügbar, CPU-Topologiedaten verwendet. CPU-Prozent und RAM betreffen nur die Serverprozessgruppe. Die erste CPU-Messung liefert noch keinen Wert. Die Anzeige hängt davon ab, ob das Server-Image Prozesse in derselben Prozessgruppe startet.
-
-Das Browser-Icon ist das gleiche Arma-Reforger-Icon wie im Unraid-Container und wird vom Browser über GitHub geladen. Falls es nicht angezeigt wird, die Seite ohne Cache neu laden oder Browser-Internetverbindung prüfen.
-
-Die Schaltfläche „Neues Profil“ setzt das Formular und den JSON-Editor auf Standardwerte zurück. Nicht gespeicherte Eingaben gehen verloren; gespeicherte Profile und Mods werden nicht gelöscht.
+Deaktivierte Mods werden unter /data/modstate getrennt von der Serverkonfiguration gespeichert. Bei Backups der Profile auch dieses Verzeichnis sichern. Die config.json enthält weiterhin nur für Arma vorgesehene Felder. Bei der erneuten Abhängigkeitsauflösung werden wie in den vorigen Versionen die Mod-Versionen leer gelassen; manuell festgelegte Versionen gehen dabei verloren.
 
 Installation: Läuft ein Spielserver, zuerst über die Oberfläche stoppen. ZIP nach /mnt/user/appdata/Downloads kopieren und auf Unraid ausführen:
 
 cd /mnt/user/appdata/Downloads
-unzip Version-0.4-Reforger.zip
-cd Version-0.4-Reforger
+unzip Version-0.5-Reforger.zip
+cd Version-0.5-Reforger
 chmod +x update.sh
 ./update.sh
 
-Das Skript akzeptiert die ursprüngliche Version für Port 6444, das Workshop-Update und Version 0.3.0. Es sichert Programmdateien und Compose-Datei. Ein bereits eingerichtetes Icon-Label, gespeicherte Profile, Passwort und Spielstände bleiben erhalten. Unbekannte oder veränderte Dateien führen zum Abbruch. Nach erfolgreicher Installation Browser neu laden. Der Spielserver startet nach der Container-Neuerstellung nicht automatisch.
+Das Skript akzeptiert die ursprüngliche Version für Port 6444, das Workshop-Update, 0.3.0 und 0.4.0. Es sichert Programmdateien und Compose-Datei. Ein bereits eingerichtetes Icon-Label, gespeicherte Profile, Passwort und Spielstände bleiben erhalten. Unbekannte oder veränderte Dateien führen zum Abbruch. Nach erfolgreicher Installation Browser neu laden. Der Spielserver startet nach der Container-Neuerstellung nicht automatisch.
 
-Die Funktionen wurden lokal und mit simulierten Ausgaben getestet. Ein Live-Test auf Unraid mit tatsächlichen Reforger-Moddownloads war nicht möglich.
+Die Modverwaltung und SteamID-Übernahme wurden lokal mit simulierten API-Antworten getestet. Ein Live-Test mit Reforger auf Unraid war nicht möglich.
