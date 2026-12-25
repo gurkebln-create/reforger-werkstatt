@@ -2,7 +2,7 @@ import base64, copy, hmac, json, os, re, secrets, signal, subprocess, threading,
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-VERSION='0.7.1'
+VERSION='0.7.2'
 ROOT=Path('/data')
 CONFIGS=ROOT/'configs'
 ACTIVE=Path('/reforger/Configs/config.json')

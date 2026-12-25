@@ -1,6 +1,12 @@
 # Versionsverlauf
 
-Die folgenden Angaben stammen aus den jeweiligen bereitgestellten Updatepaketen. Sie sind experimentelle Testversionen; ein vollständiger Live-Test mit einem Reforger-Server auf Unraid steht aus. Die Versionspakete 0.3.0 bis 0.7.1 sind Updates für eine bestehende Installation.
+Die folgenden Angaben stammen aus den jeweiligen bereitgestellten Updatepaketen. Sie sind experimentelle Testversionen; ein vollständiger Live-Test mit einem Reforger-Server auf Unraid steht aus. Die Versionspakete 0.3.0 bis 0.7.2 sind Updates für eine bestehende Installation.
+
+## 0.7.2
+
+- Unraid-Icon-Label auf die feste Projekticon-Version gesetzt.
+- Das Update aktualisiert vorhandene Icon-Caches nur für den Reforger-Werkstatt-Container.
+- Installationsschritte und Icon-Label geprüft; ein Live-Test auf Unraid steht aus.
 
 ## 0.7.1
 

@@ -3,7 +3,7 @@ services:
     build: .
     container_name: reforger-werkstatt
     labels:
-      net.unraid.docker.icon: "https://raw.githubusercontent.com/gurkebln-create/reforger-werkstatt/main/icon.png"
+      net.unraid.docker.icon: "https://raw.githubusercontent.com/gurkebln-create/reforger-werkstatt/251d97328c5995f15f52a21fa14d1b794991384b/icon.png"
       net.unraid.docker.webui: "http://[IP]:6444/"
     network_mode: host
     restart: unless-stopped

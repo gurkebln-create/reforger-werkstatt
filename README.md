@@ -1,6 +1,6 @@
 # Reforger Werkstatt
 
-Ein unabhängiges, deutschsprachiges Webwerkzeug für einen Arma-Reforger-Dedicated-Server auf Unraid. Version **0.7.1** ist eine experimentelle Testversion: Die Oberfläche und Teile der Logik wurden lokal geprüft; ein vollständiger Live-Test mit einem echten Reforger-Server steht noch aus.
+Ein unabhängiges, deutschsprachiges Webwerkzeug für einen Arma-Reforger-Dedicated-Server auf Unraid. Version **0.7.2** ist eine experimentelle Testversion: Die Oberfläche und Teile der Logik wurden lokal geprüft; ein vollständiger Live-Test mit einem echten Reforger-Server steht noch aus.
 
 ## Funktionen
 
